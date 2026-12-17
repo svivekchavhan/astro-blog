@@ -4,7 +4,7 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Poppins', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
 
   --color-primary: var(--color-primary);
   --color-secondary: var(--color-secondary);
@@ -23,21 +23,35 @@
   }
 
   :root {
-    /* Light Mode Defaults */
-    --color-primary: #0ea5e9;
-    --color-secondary: #4f46e5;
+    /* Minimalist Civic Light Mode */
+    --color-primary: #0284c7;
+    --color-secondary: #1d4ed8;
     
     --color-bg-base: #f8fafc;
     --color-bg-surface: #ffffff;
-    --color-bg-navbar: rgba(255, 255, 255, 0.9);
+    --color-bg-navbar: rgba(255, 255, 255, 0.92);
     --color-border-card: #e2e8f0;
     
-    --color-text-main: #000000;
-    --color-text-muted: #111111;
-    --color-text-secondary: #111111;
+    --color-text-main: #0f172a;
+    --color-text-muted: #64748b;
+    --color-text-secondary: #475569;
     
     --navbar-height: 143px;
     --bg-surface-sticky: rgba(255, 255, 255, 0.95);
+
+    /* Centralized Fluid Typography & Layout Tokens (All Devices) */
+    --text-display: clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem);
+    --text-h1: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
+    --text-h2: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+    --text-h3: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+    --text-body: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+    --text-sm-ui: 0.875rem;
+    --text-xs-ui: 0.75rem;
+
+    --container-max: 1200px;
+    --measure-prose: 70ch;
+    --radius-card: 0.75rem;
+    --radius-control: 0.5rem;
   }
 
   @media (min-width: 768px) {
@@ -55,16 +69,16 @@
   [data-theme='dark'] {
     /* Dark Mode Overrides */
     --color-primary: #38bdf8;
-    --color-secondary: #818cf8;
+    --color-secondary: #60a5fa;
     
     --color-bg-base: #0f172a;
-    --color-bg-surface: rgba(255, 255, 255, 0.03);
-    --color-bg-navbar: rgba(15, 23, 42, 0.9);
-    --color-border-card: rgba(255, 255, 255, 0.1);
+    --color-bg-surface: #1e293b;
+    --color-bg-navbar: rgba(15, 23, 42, 0.92);
+    --color-border-card: rgba(255, 255, 255, 0.12);
     
-    --color-text-main: #ffffff;            /* Pure White */
-    --color-text-muted: #bae6fd;           /* Gorgeous Light Blue (sky-200) */
-    --color-text-secondary: #bae6fd;       /* Gorgeous Light Blue (sky-200) */
+    --color-text-main: #f8fafc;
+    --color-text-muted: #94a3b8;
+    --color-text-secondary: #cbd5e1;
     --bg-surface-sticky: rgba(15, 23, 42, 0.95);
   }
 
@@ -76,10 +90,46 @@
 
   html {
     @apply bg-bg-base text-text-main scroll-smooth font-sans;
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply min-h-screen flex flex-col;
+    font-size: var(--text-body);
+    line-height: 1.65;
+  }
+
+  /* Centralized Prose Typography across Mobile, Tablet, and Desktop */
+  .prose {
+    font-size: var(--text-body);
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+  }
+
+  .prose h1 {
+    font-size: var(--text-h1);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+
+  .prose h2 {
+    font-size: var(--text-h2);
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+  }
+
+  .prose h3 {
+    font-size: var(--text-h3);
+    line-height: 1.35;
+    font-weight: 700;
+  }
+
+  .prose p,
+  .prose li {
+    line-height: 1.7;
   }
 
   @keyframes marquee-scroll {
@@ -171,10 +221,10 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-2.5 
-           bg-gradient-to-r from-primary to-secondary text-white 
-           font-semibold rounded-full hover:shadow-[0_0_15px_rgba(56,189,248,0.4)] 
-           transition-all duration-300 cursor-pointer text-center border-none;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 
+           bg-primary hover:bg-secondary text-white 
+           font-semibold rounded-lg shadow-xs
+           transition-colors duration-200 cursor-pointer text-center border-none;
   }
 
   .gradient-text {
@@ -182,7 +232,87 @@
   }
 
   .font-display {
-    font-family: 'Outfit', 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Outfit', 'Poppins', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Centralized Typography & Surface Utilities */
+  .ui-container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .ui-container {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+  }
+
+  .ui-card {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-card);
+    border-radius: var(--radius-card);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .type-display {
+    font-size: var(--text-display);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+    color: var(--color-text-main);
+  }
+
+  .type-h1 {
+    font-size: var(--text-h1);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    color: var(--color-text-main);
+  }
+
+  .type-h2 {
+    font-size: var(--text-h2);
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+    color: var(--color-text-main);
+  }
+
+  .type-h3 {
+    font-size: var(--text-h3);
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--color-text-main);
+  }
+
+  .type-body {
+    font-size: var(--text-body);
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+  }
+
+  .type-meta {
+    font-size: var(--text-xs-ui);
+    line-height: 1.4;
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: var(--text-xs-ui);
+    line-height: 1.25;
+    font-weight: 600;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-control);
+    white-space: nowrap;
   }
 
   /* Image Skeleton & Blur Fade-In Loading Effects */

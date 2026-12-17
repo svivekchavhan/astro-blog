@@ -1205,11 +1205,11 @@ const searchData = rawSearchData.filter((item) => {
 
       // Quick suggestions delegated click inside desktop dropdown
       suggestionsList.addEventListener("click", (e) => {
-        const suggestBtn = (e.target as HTMLElement | null)?.closest(".quick-suggest-btn");
+        const suggestBtn = e.target?.closest?.(".quick-suggest-btn");
         if (suggestBtn && searchInput) {
           const text = suggestBtn.getAttribute("data-suggest");
           if (text) {
-            (searchInput as HTMLInputElement).value = text;
+            searchInput.value = text;
             updateDesktopResults();
           }
         }
@@ -1245,13 +1245,13 @@ const searchData = rawSearchData.filter((item) => {
             "opacity-0",
             "translate-y-2",
           );
-          (searchInput as HTMLInputElement).blur();
+          searchInput.blur();
         }
       });
 
       // Close suggestions when clicking outside
-      document.addEventListener("click", (e) => {
-        const targetNode = e.target as Node | null;
+      const handleOutsideClick = (e) => {
+        const targetNode = e.target;
         if (
           targetNode &&
           !searchBoxContainer?.contains(targetNode) &&
@@ -1263,7 +1263,12 @@ const searchData = rawSearchData.filter((item) => {
             "translate-y-2",
           );
         }
-      });
+      };
+      if (window._globalNavDocClickHandler) {
+        document.removeEventListener("click", window._globalNavDocClickHandler);
+      }
+      window._globalNavDocClickHandler = handleOutsideClick;
+      document.addEventListener("click", handleOutsideClick);
     }
 
     // UNIFIED SEARCH UI CONTROLLER (Desktop & Mobile)
@@ -1279,7 +1284,7 @@ const searchData = rawSearchData.filter((item) => {
           setTimeout(() => {
             mobileSearchModal.classList.remove("opacity-0");
             if (mobileSearchInput) {
-              const inputEl = mobileSearchInput as HTMLInputElement;
+              const inputEl = mobileSearchInput;
               if (initialQuery) inputEl.value = initialQuery;
               inputEl.focus();
               if (typeof inputEl.select === "function") {
@@ -1292,12 +1297,12 @@ const searchData = rawSearchData.filter((item) => {
         });
       } else {
         if (searchInput) {
-          const inputEl = searchInput as HTMLInputElement;
+          const inputEl = searchInput;
+          if (initialQuery) inputEl.value = initialQuery;
           inputEl.focus();
           if (typeof inputEl.select === "function") {
             inputEl.select();
           }
-          if (initialQuery) inputEl.value = initialQuery;
           updateDesktopResults();
           console.log("[Search Shortcut] Input focused (Desktop input)");
         }
@@ -1321,7 +1326,7 @@ const searchData = rawSearchData.filter((item) => {
 
     function updateMobileResults() {
       if (!mobileSearchInput || !mobileSearchResults) return;
-      const query = (mobileSearchInput as HTMLInputElement).value.toLowerCase().trim();
+      const query = mobileSearchInput.value.toLowerCase().trim();
 
       if (mobileSearchClearBtn) {
         mobileSearchClearBtn.classList.toggle("hidden", query.length === 0);
@@ -1343,14 +1348,15 @@ const searchData = rawSearchData.filter((item) => {
       searchBoxContainer.addEventListener("click", (e) => {
         if (window.innerWidth < 768) {
           e.preventDefault();
-          const currentVal = searchInput ? (searchInput as HTMLInputElement).value : "";
+          const currentVal = searchInput ? searchInput.value : "";
           openSearchUI(currentVal);
         }
       });
     }
 
     const searchShortcutBtn = document.getElementById("search-shortcut-btn");
-    if (searchShortcutBtn) {
+    if (searchShortcutBtn && !searchShortcutBtn.hasAttribute("data-shortcut-initialized")) {
+      searchShortcutBtn.setAttribute("data-shortcut-initialized", "true");
       searchShortcutBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         e.preventDefault();
@@ -1359,7 +1365,7 @@ const searchData = rawSearchData.filter((item) => {
     }
 
     const mobileSearchBarBelowNav = document.getElementById("mobile-search-bar-below-nav");
-    const mobileNavSearchInput = document.getElementById("mobile-nav-search-input") as HTMLInputElement;
+    const mobileNavSearchInput = document.getElementById("mobile-nav-search-input");
     const mobileNavSearchBtn = document.getElementById("mobile-nav-search-btn");
 
     if (mobileSearchBarBelowNav) {
@@ -1395,7 +1401,7 @@ const searchData = rawSearchData.filter((item) => {
     if (mobileSearchClearBtn) {
       mobileSearchClearBtn.addEventListener("click", () => {
         if (mobileSearchInput) {
-          (mobileSearchInput as HTMLInputElement).value = "";
+          mobileSearchInput.value = "";
           if (mobileNavSearchInput) mobileNavSearchInput.value = "";
           mobileSearchInput.focus();
           updateMobileResults();
@@ -1435,11 +1441,11 @@ const searchData = rawSearchData.filter((item) => {
     // Quick suggestions click listener in mobile search modal
     if (mobileSearchResults) {
       mobileSearchResults.addEventListener("click", (e) => {
-        const suggestBtn = (e.target as HTMLElement).closest(".quick-suggest-btn");
+        const suggestBtn = e.target?.closest?.(".quick-suggest-btn");
         if (suggestBtn && mobileSearchInput) {
           const text = suggestBtn.getAttribute("data-suggest");
           if (text) {
-            (mobileSearchInput as HTMLInputElement).value = text;
+            mobileSearchInput.value = text;
             updateMobileResults();
           }
         }
@@ -1447,13 +1453,13 @@ const searchData = rawSearchData.filter((item) => {
     }
 
     // Global Keyboard Listeners (Ctrl+K, Cmd+K, '/') - Using window capture phase to override browser default address bar focus
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+    const handleGlobalKeyDown = (e) => {
       const key = (e.key || "").toLowerCase();
       const code = (e.code || "").toLowerCase();
       const isKKey = key === "k" || code === "keyk" || e.keyCode === 75;
-      const isCtrlK = (e.ctrlKey || e.metaKey) && isKKey;
+      const isCtrlK = (e.ctrlKey || e.metaKey) && !e.altKey && isKKey;
 
-      const activeElement = document.activeElement as HTMLElement | null;
+      const activeElement = document.activeElement;
       const activeTag = activeElement ? activeElement.tagName.toLowerCase() : "";
       const isInputActive = activeTag === "input" || activeTag === "textarea" || activeElement?.isContentEditable;
 
@@ -1464,7 +1470,7 @@ const searchData = rawSearchData.filter((item) => {
         e.stopImmediatePropagation();
 
         openSearchUI();
-      } else if (e.key === "/" && !isInputActive) {
+      } else if (e.key === "/" && !isInputActive && !e.ctrlKey && !e.metaKey && !e.altKey) {
         console.log("[Search Shortcut] '/' detected");
         e.preventDefault();
         e.stopPropagation();
@@ -1483,10 +1489,10 @@ const searchData = rawSearchData.filter((item) => {
       }
     };
 
-    if ((window as any)._globalNavKeyDownHandler) {
-      window.removeEventListener("keydown", (window as any)._globalNavKeyDownHandler, true);
+    if (window._globalNavKeyDownHandler) {
+      window.removeEventListener("keydown", window._globalNavKeyDownHandler, true);
     }
-    (window as any)._globalNavKeyDownHandler = handleGlobalKeyDown;
+    window._globalNavKeyDownHandler = handleGlobalKeyDown;
     window.addEventListener("keydown", handleGlobalKeyDown, true);
 
     function closeMenu() {

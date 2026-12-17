@@ -33,22 +33,22 @@ const latestPosts = getRecruitmentPosts().slice(0, 3);
 <div class="flex flex-col important-updates-widget">
   <!-- Heading Container for Important Updates -->
   <div
-    class="bg-rose-500 text-white px-5 py-3 rounded-t-2xl font-bold flex items-center justify-between gap-2 border border-rose-500 border-b-0 shadow-xs mt-0"
+    class="bg-bg-surface text-text-main px-4 py-3 rounded-t-xl font-bold flex items-center justify-between gap-2 border border-border-card border-b-0 shadow-xs mt-0"
   >
     <div class="flex items-center gap-2">
-      <HiOutlineMegaphone className="text-white text-[1.1rem] shrink-0" />
+      <HiOutlineMegaphone className="text-rose-500 text-base shrink-0" />
       <span class="text-xs font-extrabold uppercase tracking-wider"
         >Important Updates</span
       >
     </div>
-    <span class="text-[0.65rem] bg-white/20 text-white font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0">
+    <span class="text-xs bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 font-bold px-2 py-0.5 rounded-md uppercase tracking-wider shrink-0">
       Urgent
     </span>
   </div>
 
   <!-- Content Container for Important Updates -->
   <div
-    class="bg-bg-surface border border-rose-500/20 hover:border-rose-500 border-t-0 p-5 rounded-b-2xl transition-all duration-300 shadow-sm mt-0 relative overflow-hidden"
+    class="bg-bg-surface border border-border-card p-4 sm:p-5 rounded-b-xl transition-colors duration-200 shadow-xs mt-0 relative overflow-hidden"
   >
     <div class="flex flex-col">
       {
@@ -71,13 +71,13 @@ const latestPosts = getRecruitmentPosts().slice(0, 3);
                   <!-- Title Row (Full Width) -->
                   <div class="flex items-start">
                     <span class="flex items-start gap-1.5 text-xs font-bold text-text-main group-hover/link:text-rose-500 transition-colors min-w-0 flex-1 leading-snug">
-                      <HiOutlineChevronRight className="text-rose-500 text-[0.8rem] shrink-0 mt-0.5 transform group-hover/link:translate-x-0.5 transition-transform" />
+                      <HiOutlineChevronRight className="text-rose-500 text-sm shrink-0 mt-0.5 transform group-hover/link:translate-x-0.5 transition-transform" />
                       <span class="line-clamp-2">{update.title}</span>
                     </span>
                   </div>
 
                   <!-- Horizontal Badge & Date Row Below Title -->
-                  <div class="flex items-center justify-between text-[0.65rem] pl-5 pt-1">
+                  <div class="flex items-center justify-between text-xs pl-5 pt-1">
                     {update.badge ? (
                       <span
                         class={`shrink-0 text-[0.55rem] px-1.5 py-0.5 rounded font-extrabold uppercase tracking-widest ${
